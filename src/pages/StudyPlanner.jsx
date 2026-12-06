@@ -3,6 +3,7 @@ import { usePageHeader, useHeaderData } from "../context/HeaderContext";
 import { getRoadmapForRole } from "../data/dummyData";
 import { Calendar, Clock, PlayCircle, PauseCircle, CheckCircle2, Sparkles, RotateCcw, Plus, Trophy } from "lucide-react";
 import { api } from "../services/api";
+import { trackFunnelEvent } from "../services/posthog";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -165,6 +166,13 @@ export default function StudyPlanner() {
     setIsTimerRunning(false);
     setSessionCompleted(true);
     addXP(plannerData.todayFocus.xpReward || 80);
+
+    // PostHog funnel event — primary metric of the todays-focus-banner experiment
+    trackFunnelEvent("study_session_completed", {
+      planned_minutes: plannerData.todayFocus.plannedMinutes || 45,
+      session_title: plannerData.todayFocus.title,
+      xp: plannerData.todayFocus.xpReward || 80,
+    });
 
     try {
       await api.planner.toggleSession({
