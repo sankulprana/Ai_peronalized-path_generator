@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { useHeaderData } from "../context/HeaderContext";
 import { getRoadmapForRole } from "../data/dummyData";
 import { api } from "../services/api";
+import ContinueLearningCTA from "./ContinueLearningCTA";
+import { trackFunnelEvent } from "../services/posthog";
 
 export default function RoadmapList({ roadmapItems: customItems, activeRoadmapId }) {
   const navigate = useNavigate();
@@ -104,6 +106,13 @@ export default function RoadmapList({ roadmapItems: customItems, activeRoadmapId
 
     if (targetItem) {
       if (nextCompleted) {
+        // PostHog funnel event — primary metric of the continue-learning-cta experiment
+        trackFunnelEvent("topic_completed", {
+          topic_id: targetItem.id || targetItem.title,
+          topic_title: targetItem.title,
+          xp: targetItem.xp || 50,
+          is_first_topic: !items.some((it) => it.completed),
+        });
         addXP(targetItem.xp || 50);
       } else {
         addXP(-(targetItem.xp || 50));
@@ -135,6 +144,14 @@ export default function RoadmapList({ roadmapItems: customItems, activeRoadmapId
           View all
           <ArrowRight className="h-3.5 w-3.5" />
         </button>
+      </div>
+
+      {/* A/B test (flag: continue-learning-cta) — renders only for Version B */}
+      <div className="mb-4">
+        <ContinueLearningCTA
+          nextTopic={items.find((it) => !it.completed)}
+          onContinue={(topic) => toggleItem(topic.id)}
+        />
       </div>
 
       <ul className="flex flex-col gap-2.5">
