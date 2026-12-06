@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { initGA, trackPageView } from "../services/analytics";
+import { initPostHog, trackPostHogPageView } from "../services/posthog";
 
 /**
  * Component that initializes GA4 and listens to route changes
@@ -11,10 +12,12 @@ export default function AnalyticsTracker() {
 
   useEffect(() => {
     initGA();
+    initPostHog();
   }, []);
 
   useEffect(() => {
     trackPageView(location.pathname + location.search);
+    trackPostHogPageView(location.pathname + location.search);
   }, [location]);
 
   return null;
