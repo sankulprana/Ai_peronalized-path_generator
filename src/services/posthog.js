@@ -52,12 +52,26 @@ export const resetPostHogUser = () => {
 /** Returns 'control' | 'test' | undefined (flags not loaded yet) */
 export const getExperimentVariant = (flagKey) => {
   if (!isInitialized) return undefined;
-  return posthog.getFeatureFlag(flagKey);
+  try {
+    return posthog.getFeatureFlag(flagKey);
+  } catch (e) {
+    console.warn("PostHog getFeatureFlag failed:", e);
+    return undefined;
+  }
 };
 
 export const onExperimentVariantReady = (callback) => {
   if (!isInitialized) return;
-  posthog.onFeatureFlagsLoaded(callback);
+  try {
+    // posthog-js >= 1.4xx: onFeatureFlagsLoaded was removed; use onFeatureFlags.
+    if (typeof posthog.onFeatureFlags === "function") {
+      posthog.onFeatureFlags(callback);
+    } else if (typeof posthog.onFeatureFlagsLoaded === "function") {
+      posthog.onFeatureFlagsLoaded(callback);
+    }
+  } catch (e) {
+    console.warn("PostHog flag listener failed:", e);
+  }
 };
 
 export { posthog };
