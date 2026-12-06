@@ -1,4 +1,5 @@
 import React from "react";
+import { Play, Zap } from "lucide-react";
 import useExperiment from "../hooks/useExperiment";
 import { trackFunnelEvent } from "../services/posthog";
 
@@ -18,7 +19,7 @@ export default function ContinueLearningCTA({ nextTopic, onContinue }) {
     return null;
   }
 
-  // Version B — test
+  // Version B — test: boxed CTA in the app's existing violet template style
   return (
     <button
       onClick={() => {
@@ -30,9 +31,22 @@ export default function ContinueLearningCTA({ nextTopic, onContinue }) {
         });
         onContinue && onContinue(nextTopic);
       }}
-      style={{ width: "100%", padding: "14px", fontWeight: 700 }}
+      className="group flex w-full items-center gap-4 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-4 text-left shadow-md transition-all hover:from-violet-700 hover:to-indigo-700 hover:shadow-lg active:scale-[0.99]"
     >
-      Continue Learning — finish “{nextTopic.title}”, +{nextTopic.xp} XP
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20">
+        <Play className="h-5 w-5 text-white" fill="currentColor" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-bold uppercase tracking-wider text-violet-200">
+          Continue Learning
+        </span>
+        <span className="block truncate text-sm font-bold text-white">
+          Finish “{nextTopic.title}”
+        </span>
+      </span>
+      <span className="flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold text-white">
+        <Zap className="h-3.5 w-3.5" fill="currentColor" />+{nextTopic.xp} XP
+      </span>
     </button>
   );
 }
